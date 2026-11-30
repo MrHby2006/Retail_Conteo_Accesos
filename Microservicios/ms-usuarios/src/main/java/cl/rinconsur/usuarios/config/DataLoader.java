@@ -48,30 +48,30 @@ public class DataLoader {
                     buscar(permisoRep, "HORARIO_VER", "INGRESO_REGISTRAR", "COMPRA_REGISTRAR"))));
 
             Object[][] usuarios = {
-                {"C-01", "152348711", "Carolina", "Fuentes", "Araya", "Jefa de tienda", "carolina@rinconsur.cl", admin},
-                {"C-02", "139874420", "Rodrigo", "Saavedra", "Muñoz", "Subgerente comercial", "rodrigo@rinconsur.cl", admin},
-                {"C-03", "176543205", "Daniela", "Pizarro", "Toro", "Supervisora de piso (mañana)", "daniela@rinconsur.cl", supervisor},
-                {"C-04", "164430197", "Matías", "Contreras", "Vidal", "Supervisor de piso (tarde)", "matias@rinconsur.cl", supervisor},
-                {"C-05", "198763454", "Tamara", "Rojas", "Espinoza", "Vendedora, Vestuario Mujer", "tamara@rinconsur.cl", trabajador},
-                {"C-06", "201456789", "Felipe", "Ibarra", "Soto", "Vendedor, Hogar y Deco", "felipe@rinconsur.cl", trabajador},
-                {"C-07", "183229044", "Javiera", "Morales", "Cáceres", "Cajera, Cajas Centrales", "javiera@rinconsur.cl", trabajador},
-                {"C-08", "178902342", "Ignacio", "Navarro", "Pérez", "Vendedor, Deportes", "ignacio@rinconsur.cl", trabajador},
-                {"C-09", "203451180", "Valentina", "Reyes", "Lagos", "Cajera, Cajas Centrales", "valentina@rinconsur.cl", trabajador},
-                {"C-10", "167894550", "Sebastián", "Castillo", "Mora", "Vendedor, Electro", "sebastian@rinconsur.cl", trabajador},
-                {"C-11", "173456123", "Camila", "Vargas", "Riquelme", "Vendedora, Vestuario Mujer", "camila.vargas@rinconsur.cl", trabajador},
-                {"C-12", "184567237", "Diego", "Fuentealba", "Cortés", "Vendedor, Vestuario Hombre", "diego.fuentealba@rinconsur.cl", trabajador},
-                {"C-13", "195678340", "Antonia", "Sepúlveda", "Lara", "Cajera, Cajas Centrales", "antonia.sepulveda@rinconsur.cl", trabajador},
-                {"C-14", "20678945K", "Benjamín", "Olivares", "Pinto", "Vendedor, Electro", "benjamin.olivares@rinconsur.cl", trabajador},
-                {"C-15", "16789156K", "Francisca", "Molina", "Godoy", "Vendedora, Calzado", "francisca.molina@rinconsur.cl", trabajador},
-                {"C-16", "188902677", "Vicente", "Carrasco", "Ulloa", "Vendedor, Deportes", "vicente.carrasco@rinconsur.cl", trabajador},
-                {"C-17", "199013785", "Constanza", "Figueroa", "Salas", "Cajera, Cajas Centrales", "constanza.figueroa@rinconsur.cl", trabajador},
-                {"C-18", "201124891", "Matilde", "Henríquez", "Bravo", "Vendedora, Infantil", "matilde.henriquez@rinconsur.cl", trabajador},
-                {"C-19", "172235913", "Cristóbal", "Leiva", "Donoso", "Vendedor, Hogar y Deco", "cristobal.leiva@rinconsur.cl", trabajador},
-                {"C-20", "183346024", "Josefa", "Maldonado", "Reyes", "Vendedora, Perfumería", "josefa.maldonado@rinconsur.cl", trabajador},
-                {"C-21", "194457138", "Nicolás", "Parra", "Yáñez", "Reponedor, Bodega", "nicolas.parra@rinconsur.cl", trabajador},
-                {"C-22", "205568247", "Daniel", "Quiroz", "Tapia", "Reponedor, Bodega", "daniel.quiroz@rinconsur.cl", trabajador},
-                {"C-23", "166679354", "Isidora", "Valdés", "Campos", "Vendedora, Accesorios", "isidora.valdes@rinconsur.cl", trabajador},
-                {"C-24", "17779046K", "Martín", "Zúñiga", "Araya", "Vendedor, Vestuario Hombre", "martin.zuniga@rinconsur.cl", trabajador}
+                {"C-01", "152348711", "Carolina", "Fuentes", "Araya", "Jefa de tienda", "carolina@rinconsur.cl", "carfuentes@gmail.com", admin},
+                {"C-02", "139874420", "Rodrigo", "Saavedra", "Muñoz", "Subgerente comercial", "rodrigo@rinconsur.cl", "rodsaavedra@gmail.com", admin},
+                {"C-03", "176543205", "Daniela", "Pizarro", "Toro", "Supervisora de piso (mañana)", "daniela@rinconsur.cl", "danpizzarro@gmail.com", supervisor},
+                {"C-04", "164430197", "Matías", "Contreras", "Vidal", "Supervisor de piso (tarde)", "matias@rinconsur.cl", "maticontreras@gmail.com", supervisor},
+                {"C-05", "198763454", "Tamara", "Rojas", "Espinoza", "Vendedora, Vestuario Mujer", "tamara@rinconsur.cl", "tamrojas@gmail.com", trabajador},
+                {"C-06", "201456789", "Felipe", "Ibarra", "Soto", "Vendedor, Hogar y Deco", "felipe@rinconsur.cl", "feliibarra@gmail.com", trabajador},
+                {"C-07", "183229044", "Javiera", "Morales", "Cáceres", "Cajera, Cajas Centrales", "javiera@rinconsur.cl", "javimorales@gmail.com", trabajador},
+                {"C-08", "178902342", "Ignacio", "Navarro", "Pérez", "Vendedor, Deportes", "ignacio@rinconsur.cl", "inganavarro@gmail.com", trabajador},
+                {"C-09", "203451180", "Valentina", "Reyes", "Lagos", "Cajera, Cajas Centrales", "valentina@rinconsur.cl", "valereyes@gmail.com", trabajador},
+                {"C-10", "167894550", "Sebastián", "Castillo", "Mora", "Vendedor, Electro", "sebastian@rinconsur.cl", "sebacastillo@gmail.com", trabajador},
+                {"C-11", "173456123", "Camila", "Vargas", "Riquelme", "Vendedora, Vestuario Mujer", "camila.vargas@rinconsur.cl", "camivargas@gmail.com", trabajador},
+                {"C-12", "184567237", "Diego", "Fuentealba", "Cortés", "Vendedor, Vestuario Hombre", "diego.fuentealba@rinconsur.cl", "diefuentealba@gmail.com", trabajador},
+                {"C-13", "195678340", "Antonia", "Sepúlveda", "Lara", "Cajera, Cajas Centrales", "antonia.sepulveda@rinconsur.cl", "antosepulveda@gmail.com", trabajador},
+                {"C-14", "20678945K", "Benjamín", "Olivares", "Pinto", "Vendedor, Electro", "benjamin.olivares@rinconsur.cl", "benjaolivares@gmail.com", trabajador},
+                {"C-15", "16789156K", "Francisca", "Molina", "Godoy", "Vendedora, Calzado", "francisca.molina@rinconsur.cl", "franmolina@gmail.com", trabajador},
+                {"C-16", "188902677", "Vicente", "Carrasco", "Ulloa", "Vendedor, Deportes", "vicente.carrasco@rinconsur.cl", "vicecarrasco@gmail.com", trabajador},
+                {"C-17", "199013785", "Constanza", "Figueroa", "Salas", "Cajera, Cajas Centrales", "constanza.figueroa@rinconsur.cl", "consfigueroa@gmail.com", trabajador},
+                {"C-18", "201124891", "Matilde", "Henríquez", "Bravo", "Vendedora, Infantil", "matilde.henriquez@rinconsur.cl", "matihenriquez@gmail.com", trabajador},
+                {"C-19", "172235913", "Cristóbal", "Leiva", "Donoso", "Vendedor, Hogar y Deco", "cristobal.leiva@rinconsur.cl", "crisleiva@gmail.com", trabajador},
+                {"C-20", "183346024", "Josefa", "Maldonado", "Reyes", "Vendedora, Perfumería", "josefa.maldonado@rinconsur.cl", "josemaldonado@gmail.com", trabajador},
+                {"C-21", "194457138", "Nicolás", "Parra", "Yáñez", "Reponedor, Bodega", "nicolas.parra@rinconsur.cl", "nicoparra@gmail.com", trabajador},
+                {"C-22", "205568247", "Daniel", "Quiroz", "Tapia", "Reponedor, Bodega", "daniel.quiroz@rinconsur.cl", "daniquiroz@gmail.com", trabajador},
+                {"C-23", "166679354", "Isidora", "Valdés", "Campos", "Vendedora, Accesorios", "isidora.valdes@rinconsur.cl", "isivaldes@gmail.com", trabajador},
+                {"C-24", "17779046K", "Martín", "Zúñiga", "Araya", "Vendedor, Vestuario Hombre", "martin.zuniga@rinconsur.cl", "martizuniga@gmail.com", trabajador}
             };
             for (Object[] u : usuarios) {
                 if (usuarioRep.existsByRut((String) u[1]) || usuarioRep.existsByCorreo((String) u[6])) {
@@ -85,7 +85,8 @@ public class DataLoader {
                 user.setApellidoMaterno((String) u[4]);
                 user.setCargo((String) u[5]);
                 user.setCorreo((String) u[6]);
-                user.setRol((Rol) u[7]);
+                user.setCorreoPersonal((String) u[7]);
+                user.setRol((Rol) u[8]);
                 user.setPasswordHash(encoder.encode("123456"));
                 user.setDebeCambiarContrasena(false);
                 user.setActivo(true);

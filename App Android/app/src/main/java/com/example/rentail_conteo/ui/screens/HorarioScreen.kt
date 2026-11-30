@@ -57,15 +57,6 @@ fun HorarioScreen(
                     modifier = Modifier.padding(top = Dimens.espacioMedio)
                 )
             }
-            if (usuario.rolId == Rol.TRABAJADOR) {
-                item {
-                    InterruptorConTexto(
-                        texto = "Ver solo mis turnos",
-                        activado = uiState.soloMisTurnos,
-                        onCambio = viewModel::onSoloMisTurnos
-                    )
-                }
-            }
             if (uiState.turnos.isEmpty()) {
                 item {
                     Text(
@@ -77,7 +68,7 @@ fun HorarioScreen(
             }
             if (uiState.turnos.isNotEmpty()) {
                 items(uiState.diasSemana) { dia ->
-                    DiaDelHorario(dia = dia, turnos = uiState.turnosDe(dia, usuario.id), idUsuario = usuario.id)
+                    DiaDelHorario(dia = dia, turnos = uiState.turnosDe(dia), idUsuario = usuario.id)
                 }
             }
         }
