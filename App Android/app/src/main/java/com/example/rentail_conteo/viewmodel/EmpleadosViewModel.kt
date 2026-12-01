@@ -61,6 +61,47 @@ class EmpleadosViewModel : ViewModel() {
         )
     }
 
+    fun prepararFormulario(idEmpleado: Long?) {
+        val actual = _uiState.value
+        if (idEmpleado == null) {
+            _uiState.update {
+                EmpleadosUIState(
+                    empleados = it.empleados,
+                    mostrandoFormulario = true,
+                    enEdicion = null
+                )
+            }
+            return
+        }
+        val empleado = actual.empleados.find { it.id == idEmpleado }
+        if (empleado != null) {
+            onEditar(empleado)
+        } else {
+            viewModelScope.launch {
+                try {
+                    val lista = repositorio.listar().sortedWith(compareBy({ it.rolId }, { it.nombre }))
+                    val encontrado = lista.find { it.id == idEmpleado }
+                    _uiState.update {
+                        EmpleadosUIState(
+                            empleados = lista,
+                            mostrandoFormulario = encontrado != null,
+                            enEdicion = encontrado,
+                            nombres = encontrado?.nombres ?: "",
+                            apellidoPaterno = encontrado?.apellidoPaterno ?: "",
+                            apellidoMaterno = encontrado?.apellidoMaterno ?: "",
+                            rut = encontrado?.rutFormateado() ?: "",
+                            cargo = encontrado?.cargo ?: "",
+                            rolElegido = encontrado?.rolId,
+                            correoPersonal = encontrado?.correoPersonal ?: ""
+                        )
+                    }
+                } catch (e: Exception) {
+                    _uiState.update { it.copy(mensaje = e.message) }
+                }
+            }
+        }
+    }
+
     fun onNombresCambia(valor: String) = _uiState.update {
         it.copy(nombres = valor, errorNombres = null).conCorreoSugerido()
     }

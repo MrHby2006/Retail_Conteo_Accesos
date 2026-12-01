@@ -44,6 +44,8 @@ import com.example.rentail_conteo.viewmodel.EmpleadosViewModel
 @Composable
 fun EmpleadosScreen(
     admin: Usuario,
+    onCrearEmpleado: () -> Unit,
+    onEditar: (Usuario) -> Unit,
     onVolver: () -> Unit,
     onCerrarSesion: () -> Unit,
     viewModel: EmpleadosViewModel = viewModel()
@@ -100,17 +102,13 @@ fun EmpleadosScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)
         ) {
             item {
-                if (uiState.mostrandoFormulario) {
-                    FormularioEmpleado(uiState, viewModel)
-                } else {
-                    Boton(
-                        texto = "Nuevo empleado",
-                        onClick = viewModel::onMostrarFormulario,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = Dimens.espacioMedio)
-                    )
-                }
+                Boton(
+                    texto = "Nuevo empleado",
+                    onClick = viewModel::onMostrarFormulario,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Dimens.espacioMedio)
+                )
             }
             if (uiState.cargando) {
                 item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
@@ -130,106 +128,6 @@ fun EmpleadosScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun FormularioEmpleado(uiState: EmpleadosUIState, viewModel: EmpleadosViewModel) {
-    Column(
-        modifier = Modifier.padding(top = Dimens.espacioMedio),
-        verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)
-    ) {
-        val editando = uiState.enEdicion != null
-        Text(if (editando) "Editar empleado" else "Nuevo empleado", style = MaterialTheme.typography.titleLarge)
-
-        OutlinedTextField(
-            value = uiState.nombres,
-            onValueChange = viewModel::onNombresCambia,
-            label = { Text("Nombres") },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_persona), contentDescription = null) },
-            isError = uiState.errorNombres != null,
-            supportingText = { uiState.errorNombres?.let { Text(it) } },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = uiState.apellidoPaterno,
-            onValueChange = viewModel::onApellidoPaternoCambia,
-            label = { Text("Apellido paterno") },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_persona), contentDescription = null) },
-            isError = uiState.errorApellidoPaterno != null,
-            supportingText = {
-                Text(
-                    when {
-                        uiState.errorApellidoPaterno != null -> uiState.errorApellidoPaterno
-                        editando -> "Correo de empresa: ${uiState.enEdicion?.correo}"
-                        uiState.correoEmpresaSugerido.isNotBlank() ->
-                            "Correo de empresa: ${uiState.correoEmpresaSugerido} (si ya existe se le agrega un número)"
-                        else -> ""
-                    }
-                )
-            },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = uiState.apellidoMaterno,
-            onValueChange = viewModel::onApellidoMaternoCambia,
-            label = { Text("Apellido materno (opcional)") },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_persona), contentDescription = null) },
-            isError = uiState.errorApellidoMaterno != null,
-            supportingText = { uiState.errorApellidoMaterno?.let { Text(it) } },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = uiState.rut,
-            onValueChange = viewModel::onRutCambia,
-            label = { Text("RUT (ej: 15234871-1)") },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_persona), contentDescription = null) },
-            isError = uiState.errorRut != null,
-            supportingText = { Text(uiState.errorRut ?: if (editando) "El RUT no se puede cambiar" else "Con este RUT ingresará a la app") },
-            enabled = !editando,
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = uiState.cargo,
-            onValueChange = viewModel::onCargoCambia,
-            label = { Text("Cargo (ej: Vendedor, Deportes)") },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_persona), contentDescription = null) },
-            isError = uiState.errorCargo != null,
-            supportingText = { uiState.errorCargo?.let { Text(it) } },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = uiState.correoPersonal,
-            onValueChange = viewModel::onCorreoPersonalCambia,
-            label = { Text("Correo personal") },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_correo), contentDescription = null) },
-            isError = uiState.errorCorreoPersonal != null,
-            supportingText = { Text(uiState.errorCorreoPersonal ?: "Aquí le llegará su contraseña temporal") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            modifier = Modifier.fillMaxWidth()
-        )
-        if (uiState.enEdicion?.rolId != Rol.ADMINISTRADOR) {
-            SeleccionChips(
-                titulo = "Rol",
-                opciones = Rol.asignables,
-                seleccionada = uiState.rolElegido,
-                onSeleccionar = viewModel::onRolElegido,
-                textoDe = { Rol.nombre(it) },
-                error = uiState.errorRol
-            )
-        }
-        Boton(
-            texto = if (editando) "Guardar cambios" else "Crear cuenta y enviar correo",
-            onClick = viewModel::onGuardar,
-            modifier = Modifier.fillMaxWidth()
-        )
-        TextButton(onClick = viewModel::onCancelarFormulario, modifier = Modifier.fillMaxWidth()) { Text("Cancelar") }
     }
 }
 

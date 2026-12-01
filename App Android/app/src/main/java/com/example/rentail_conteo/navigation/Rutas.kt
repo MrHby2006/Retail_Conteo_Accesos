@@ -17,6 +17,11 @@ sealed class Ruta(val ruta: String) {
 
     data object Empleados : Ruta("empleados")
 
+    data object FormularioEmpleado : Ruta("formularioEmpleado?idEmpleado={idEmpleado}") {
+        fun crear() = "formularioEmpleado"
+        fun editar(idEmpleado: Long) = "formularioEmpleado?idEmpleado=$idEmpleado"
+    }
+
     data object Turnos : Ruta("turnos")
 
     data object Horario : Ruta("horario")

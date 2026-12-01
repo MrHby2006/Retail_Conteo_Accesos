@@ -25,6 +25,7 @@ import com.example.rentail_conteo.ui.screens.AdminScreen
 import com.example.rentail_conteo.ui.screens.CambiarContrasenaScreen
 import com.example.rentail_conteo.ui.screens.DivisionScreen
 import com.example.rentail_conteo.ui.screens.EmpleadosScreen
+import com.example.rentail_conteo.ui.screens.FormularioEmpleadoScreen
 import com.example.rentail_conteo.ui.screens.HorarioScreen
 import com.example.rentail_conteo.ui.screens.IndicadoresScreen
 import com.example.rentail_conteo.ui.screens.InicioTrabajadorScreen
@@ -34,6 +35,7 @@ import com.example.rentail_conteo.ui.screens.PortonScreen
 import com.example.rentail_conteo.ui.screens.RecuperarContrasenaScreen
 import com.example.rentail_conteo.ui.screens.RegistrosClientesScreen
 import com.example.rentail_conteo.ui.screens.TurnosScreen
+import com.example.rentail_conteo.viewmodel.EmpleadosViewModel
 import com.example.rentail_conteo.viewmodel.HorarioViewModel
 import com.example.rentail_conteo.viewmodel.SesionViewModel
 
@@ -110,10 +112,38 @@ fun AppNavegacion() {
 
         composable(Ruta.Empleados.ruta) {
             val actual = usuario ?: return@composable
+            val empleadosViewModel: EmpleadosViewModel = viewModel()
             EmpleadosScreen(
                 admin = actual,
+                onCrearEmpleado = { navController.navigate(Ruta.FormularioEmpleado.crear()) },
+                onEditar = { empleado -> navController.navigate(Ruta.FormularioEmpleado.editar(empleado.id)) },
                 onVolver = { volver(navController) },
-                onCerrarSesion = { cerrarSesion(sesionViewModel, navController) }
+                onCerrarSesion = { cerrarSesion(sesionViewModel, navController) },
+                viewModel = empleadosViewModel
+            )
+        }
+
+        composable(
+            route = Ruta.FormularioEmpleado.ruta,
+            arguments = listOf(
+                navArgument("idEmpleado") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) { entrada ->
+            val actual = usuario ?: return@composable
+            val entradaLista = remember(entrada) { navController.getBackStackEntry(Ruta.Empleados.ruta) }
+            val empleadosViewModel: EmpleadosViewModel = viewModel(entradaLista)
+            val rawId = entrada.arguments?.getLong("idEmpleado") ?: -1L
+            val idEmpleado = if (rawId > 0L) rawId else null
+
+            FormularioEmpleadoScreen(
+                idEmpleado = idEmpleado,
+                onGuardadoExitoso = { volver(navController) },
+                onCancelar = { volver(navController) },
+                onCerrarSesion = { cerrarSesion(sesionViewModel, navController) },
+                viewModel = empleadosViewModel
             )
         }
 
