@@ -49,17 +49,21 @@ object Franjas {
     fun siguiente(franja: String): String? = if (franja == "Mañana") "Tarde" else null
 }
 
+enum class EstadoDia { SIN_TURNOS, INCOMPLETO, COMPLETO }
+
 data class TurnosUIState(
-    val esProximaSemana: Boolean = true,
     val diasSemana: List<String> = emptyList(),
+    val diasCalendario: List<String> = emptyList(),
+    val mesVisible: String = "",
     val diaElegido: String = "",
     val trabajadores: List<Usuario> = emptyList(),
     val trabajadorElegido: Usuario? = null,
+    val busquedaTrabajador: String = "",
+    val soloDisponibles: Boolean = true,
     val franjaElegida: String? = null,
     val puestos: List<String> = emptyList(),
     val puestoElegido: String? = null,
-    val turnosDelDia: List<Turno> = emptyList(),
-    val turnosSemana: List<Turno> = emptyList(),
+    val turnos: List<Turno> = emptyList(),
     val turnoEnEdicion: Turno? = null,
     val errorTrabajador: String? = null,
     val errorFranja: String? = null,
@@ -68,21 +72,53 @@ data class TurnosUIState(
     val copiando: Boolean = false,
     val mensaje: String? = null
 ) {
+    val hayDiaElegido: Boolean get() = diaElegido.isNotBlank()
+
+    val esProximaSemana: Boolean get() = diaElegido in diasSemana
+
+    val puedeAsignar: Boolean get() = hayDiaElegido && (esProximaSemana || turnoEnEdicion != null)
+
+    val turnosSemana: List<Turno> get() = turnos.filter { it.fecha in diasSemana }
+
+    val turnosDelDia: List<Turno>
+        get() = turnos.filter { it.fecha == diaElegido }
+            .sortedWith(compareBy({ Franjas.todas.indexOf(it.franja) }, { it.puesto }))
+
     val borradoresSemana: Int get() = turnosSemana.count { it.esBorrador }
 
     val diasCompletos: Int get() = if (puestos.isEmpty()) 0 else diasSemana.count { faltaEn(it).isEmpty() }
 
     val semanaCompleta: Boolean get() = diasSemana.isNotEmpty() && diasCompletos == diasSemana.size
 
-    val diasVacios: List<String> get() = diasSemana.filter { dia -> turnosSemana.none { it.fecha == dia } }
+    val diasVacios: List<String> get() = diasSemana.filter { dia -> turnos.none { it.fecha == dia } }
 
     val puedeCopiarDia: Boolean
         get() = esProximaSemana && puestos.isNotEmpty() && faltaEn(diaElegido).isEmpty() && diasVacios.isNotEmpty()
 
+    val mesesDelCalendario: List<String> get() = diasCalendario.map { it.take(7) }.distinct()
+
+    val trabajadoresFiltrados: List<Usuario>
+        get() {
+            val texto = busquedaTrabajador.trim().lowercase()
+            val ocupados = if (soloDisponibles && franjaElegida != null) {
+                turnosDelDia.filter { it.franja == franjaElegida && it.id != turnoEnEdicion?.id }.map { it.idUsuario }
+            } else emptyList()
+            return trabajadores.filter { trabajador ->
+                (texto.isEmpty() || trabajador.nombre.lowercase().contains(texto) || trabajador.cargo.lowercase().contains(texto)) &&
+                        (trabajador.id !in ocupados || trabajador.id == trabajadorElegido?.id)
+            }
+        }
+
+    fun estadoDia(dia: String): EstadoDia = when {
+        turnos.none { it.fecha == dia } -> EstadoDia.SIN_TURNOS
+        puestos.isNotEmpty() && faltaEn(dia).isEmpty() -> EstadoDia.COMPLETO
+        else -> EstadoDia.INCOMPLETO
+    }
+
     fun faltaEn(dia: String): List<String> = Franjas.todas.flatMap { franja ->
-        val turnos = turnosSemana.filter { it.fecha == dia && it.franja == franja }
+        val turnosFranja = turnos.filter { it.fecha == dia && it.franja == franja }
         buildList {
-            val faltan = puestos.filter { puesto -> turnos.none { it.puesto == puesto } }
+            val faltan = puestos.filter { puesto -> turnosFranja.none { it.puesto == puesto } }
                 .map { if (it == Turno.PUESTO_CAJA) "caja" else it }
             if (faltan.isNotEmpty()) add("${faltan.joinToString(", ")} en la ${franja.lowercase()}")
         }

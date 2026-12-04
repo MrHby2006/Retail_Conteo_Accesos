@@ -16,3 +16,6 @@ val TextoPrimarioOscuro = Color(0xFFF8DDA4)
 val TextoSecundarioOscuro = Color(0xFFD1C3B2)
 val ColorFondoOscuro = Color(0xFF1F110B)
 val GrisDeshabilitado = Color(0xFFBDBAC7)
+
+val DiaConTurnos = Color(0xFFFBE7C2)
+val DiaCompleto = Color(0xFFD5ECCF)
