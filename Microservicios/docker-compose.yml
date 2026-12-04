@@ -106,8 +106,13 @@ services:
       DB_PORT: 3306
       DB_USUARIO: root
       DB_CLAVE: ${MYSQL_ROOT_PASSWORD}
-      MAIL_HOST: mailpit
-      MAIL_PORT: 1025
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_AUTH: ${MAIL_AUTH:-false}
+      MAIL_TLS: ${MAIL_TLS:-false}
+      MAIL_USUARIO: ${MAIL_USUARIO:-}
+      MAIL_CLAVE: ${MAIL_CLAVE:-}
+      MAIL_REMITENTE: ${MAIL_REMITENTE:-flujosur@rinconsur.cl}
     depends_on:
       mysql:
         condition: service_healthy
