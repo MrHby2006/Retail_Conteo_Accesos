@@ -37,6 +37,7 @@ import com.example.rentail_conteo.model.Rol
 import com.example.rentail_conteo.model.Usuario
 import com.example.rentail_conteo.ui.components.BarraSuperior
 import com.example.rentail_conteo.ui.components.Boton
+import com.example.rentail_conteo.ui.components.InterruptorConTexto
 import com.example.rentail_conteo.ui.components.SeleccionChips
 import com.example.rentail_conteo.ui.theme.Dimens
 import com.example.rentail_conteo.viewmodel.EmpleadosViewModel
@@ -104,30 +105,70 @@ fun EmpleadosScreen(
             item {
                 Boton(
                     texto = "Nuevo empleado",
-                    onClick = viewModel::onMostrarFormulario,
+                    onClick = onCrearEmpleado,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = Dimens.espacioMedio)
                 )
+            }
+            item {
+                FiltrosEmpleados(uiState, viewModel)
             }
             if (uiState.cargando) {
                 item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
             }
             item {
                 Text(
-                    "${uiState.empleados.size} empleado(s) activos",
+                    if (uiState.empleadosFiltrados.size == uiState.empleados.size) "${uiState.empleados.size} empleado(s) activos"
+                    else "${uiState.empleadosFiltrados.size} de ${uiState.empleados.size} empleado(s)",
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = Dimens.espacioMedio)
                 )
             }
-            items(uiState.empleados, key = { it.id }) { empleado ->
+            if (uiState.empleados.isNotEmpty() && uiState.empleadosFiltrados.isEmpty()) {
+                item {
+                    Text("Ningún empleado coincide con los filtros.", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            items(uiState.empleadosFiltrados, key = { it.id }) { empleado ->
                 TarjetaEmpleado(
                     empleado = empleado,
-                    onEditar = { viewModel.onEditar(empleado) },
+                    onEditar = { onEditar(empleado) },
                     onDesactivar = { viewModel.onPedirDesactivar(empleado, admin.id) }
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FiltrosEmpleados(uiState: EmpleadosUIState, viewModel: EmpleadosViewModel) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
+        OutlinedTextField(
+            value = uiState.busqueda,
+            onValueChange = viewModel::onBusquedaCambia,
+            label = { Text("Buscar por nombre, RUT, cargo o correo") },
+            leadingIcon = { Icon(painterResource(R.drawable.ic_buscar), contentDescription = null) },
+            trailingIcon = {
+                if (uiState.busqueda.isNotEmpty()) {
+                    TextButton(onClick = { viewModel.onBusquedaCambia("") }) { Text("Borrar") }
+                }
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        SeleccionChips(
+            titulo = "Rol",
+            opciones = listOf<Long?>(null, Rol.ADMINISTRADOR, Rol.SUPERVISOR, Rol.TRABAJADOR),
+            seleccionada = uiState.filtroRol,
+            onSeleccionar = viewModel::onFiltroRol,
+            textoDe = { if (it == null) "Todos" else Rol.nombre(it) }
+        )
+        InterruptorConTexto(
+            texto = "Solo los que no han cambiado su contraseña temporal",
+            activado = uiState.soloPendientes,
+            onCambio = viewModel::onFiltroPendientes
+        )
     }
 }
 

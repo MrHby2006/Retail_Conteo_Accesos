@@ -18,7 +18,7 @@ class LoginViewModelTest {
         viewModel.onIngresar{}
 
         assertEquals("El RUT es obligatorio", viewModel.uiState.value.errorRut)
-        assertEquals("Mínimo 6 caracteres", viewModel.uiState.value.errorContrasena)
+        assertEquals("La contraseña es obligatoria", viewModel.uiState.value.errorContrasena)
     }
 
     @Test

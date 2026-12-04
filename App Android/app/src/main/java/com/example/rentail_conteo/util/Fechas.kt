@@ -65,6 +65,35 @@ object Fechas {
 
     fun desdeMillisUtc(millis: Long): String = formatoUtc().format(Date(millis))
 
+    fun mesDe(fecha: String): String = fecha.take(7)
+
+    fun sumarMeses(mes: String, meses: Int): String {
+        val formato = SimpleDateFormat("yyyy-MM", Locale.US)
+        val calendario = Calendar.getInstance().apply {
+            time = formato.parse(mes) ?: Date()
+            add(Calendar.MONTH, meses)
+        }
+        return formato.format(calendario.time)
+    }
+
+    fun nombreMes(mes: String): String {
+        val fecha = SimpleDateFormat("yyyy-MM", Locale.US).parse(mes) ?: return mes
+        val nombre = SimpleDateFormat("MMMM yyyy", Locale("es", "CL")).format(fecha)
+        return nombre.replaceFirstChar { it.uppercase() }
+    }
+
+    fun celdasDelMes(mes: String): List<String?> {
+        val primerDia = "$mes-01"
+        val calendario = Calendar.getInstance().apply {
+            time = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(primerDia) ?: Date()
+        }
+        val huecosAntes = (calendario.get(Calendar.DAY_OF_WEEK) + 5) % 7
+        val diasDelMes = calendario.getActualMaximum(Calendar.DAY_OF_MONTH)
+        val dias = (0 until diasDelMes).map { sumarDias(primerDia, it) }
+        val celdas = List(huecosAntes) { null } + dias
+        return celdas + List((7 - celdas.size % 7) % 7) { null }
+    }
+
     fun diaCorto(fecha: String): String {
         val dia = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(fecha) ?: return fecha
         val nombre = SimpleDateFormat("EEE", Locale("es", "CL")).format(dia).replace(".", "")

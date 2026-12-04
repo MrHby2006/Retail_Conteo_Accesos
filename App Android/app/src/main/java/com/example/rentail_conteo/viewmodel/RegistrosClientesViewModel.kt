@@ -3,7 +3,6 @@ package com.example.rentail_conteo.viewmodel
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
-import android.util.Patterns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rentail_conteo.data.AccesoRepository
@@ -14,6 +13,7 @@ import com.example.rentail_conteo.model.Opcion
 import com.example.rentail_conteo.model.PersonaIngreso
 import com.example.rentail_conteo.model.RegistrosClientesUIState
 import com.example.rentail_conteo.util.Fechas
+import com.example.rentail_conteo.util.Validaciones
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -122,21 +122,19 @@ class RegistrosClientesViewModel(application: Application) : AndroidViewModel(ap
         if (estado.guardando) return
         val nombre = estado.nombreCliente.trim()
 
-        val errorBoleta = when {
-            estado.numeroBoleta.isBlank() -> "El número de boleta es obligatorio"
-            !estado.numeroBoleta.all { it.isLetterOrDigit() || it == '-' } -> "Solo letras, números y guion"
-            estado.numeroBoleta.length > 20 -> "Máximo 20 caracteres"
-            else -> null
-        }
-        val errorNombre = when {
-            nombre.isEmpty() -> null
-            !nombre.all { it.isLetter() || it == ' ' } -> "El nombre solo puede tener letras"
-            nombre.length < 2 -> "Escribe al menos 2 letras"
-            else -> null
-        }
+        val errorBoleta = if (estado.numeroBoleta.isBlank()) "El número de boleta es obligatorio"
+        else Validaciones.errores(
+            !estado.numeroBoleta.all { it.isLetterOrDigit() || it == '-' } to "Solo letras, números y guion",
+            (estado.numeroBoleta.length > 20) to "Máximo 20 caracteres"
+        )
+        val errorNombre = if (nombre.isEmpty()) null
+        else Validaciones.errores(
+            !nombre.all { it.isLetter() || it == ' ' } to "El nombre solo puede tener letras",
+            (nombre.length < 2) to "Escribe al menos 2 letras"
+        )
         val errorCorreo = when {
             estado.correoCliente.isEmpty() -> null
-            !Patterns.EMAIL_ADDRESS.matcher(estado.correoCliente).matches() -> "Ingresa un correo válido"
+            !Validaciones.esCorreo(estado.correoCliente) -> "Ingresa un correo válido"
             else -> null
         }
         val errorFoto = if (estado.fotoBoleta == null) "Saca o elige la foto de la boleta" else null

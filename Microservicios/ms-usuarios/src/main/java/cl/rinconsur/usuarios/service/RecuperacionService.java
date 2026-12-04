@@ -53,10 +53,10 @@ public class RecuperacionService {
         nuevo.setUsado(false);
         codigoRep.save(nuevo);
 
-        boolean enviado = usuarioServ.enviarAEmpresa("CODIGO_RECUPERACION", user,
+        boolean enviado = usuarioServ.enviarAlTrabajador("CODIGO_RECUPERACION", user,
                 "Código para recuperar tu contraseña",
                 PlantillasCorreo.codigoRecuperacion(user.getNombres(), codigo, MINUTOS_VALIDEZ));
-        return new CodigoEnviadoDTO(ocultar(user.getCorreo()), enviado, MINUTOS_VALIDEZ);
+        return new CodigoEnviadoDTO(ocultar(usuarioServ.correoDestino(user)), enviado, MINUTOS_VALIDEZ);
     }
 
     @Transactional
@@ -75,7 +75,7 @@ public class RecuperacionService {
         user.setPasswordHash(encoder.encode(dto.getNueva()));
         user.setDebeCambiarContrasena(false);
         usuarioRep.save(user);
-        usuarioServ.enviarAEmpresa("CONTRASENA_CAMBIADA", user, "Tu contraseña de FlujoSur cambió",
+        usuarioServ.enviarAlTrabajador("CONTRASENA_CAMBIADA", user, "Tu contraseña de FlujoSur cambió",
                 PlantillasCorreo.contrasenaCambiada(user.getNombres()));
     }
 

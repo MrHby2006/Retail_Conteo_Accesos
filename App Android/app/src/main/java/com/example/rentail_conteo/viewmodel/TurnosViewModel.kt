@@ -12,6 +12,7 @@ import com.example.rentail_conteo.model.Turno
 import com.example.rentail_conteo.model.TurnosUIState
 import com.example.rentail_conteo.model.Usuario
 import com.example.rentail_conteo.util.Fechas
+import com.example.rentail_conteo.util.Validaciones
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,8 +30,17 @@ class TurnosViewModel : ViewModel() {
     val uiState: StateFlow<TurnosUIState> = _uiState.asStateFlow()
 
     init {
+        val semanaActual = Fechas.diasDeLaSemana(Fechas.lunesDeLaSemana(0))
+        val proximaSemana = Fechas.diasDeLaSemana(Fechas.lunesDeLaSemana(1))
+        _uiState.update {
+            it.copy(
+                diasSemana = proximaSemana,
+                diasCalendario = semanaActual + proximaSemana,
+                mesVisible = Fechas.mesDe(Fechas.hoy())
+            )
+        }
         cargarCatalogos()
-        onSemanaElegida(proxima = true)
+        recargar()
     }
 
     private fun cargarCatalogos() {
@@ -46,20 +56,22 @@ class TurnosViewModel : ViewModel() {
         }
     }
 
-    fun onSemanaElegida(proxima: Boolean) {
-        val dias = Fechas.diasDeLaSemana(Fechas.lunesDeLaSemana(if (proxima) 1 else 0))
-        val dia = if (proxima) dias.first() else Fechas.hoy()
-        _uiState.update {
-            it.copy(esProximaSemana = proxima, diasSemana = dias, diaElegido = dia, turnosSemana = emptyList()).sinFormulario()
-        }
-        recargar()
+    fun onMesCambia(meses: Int) {
+        val estado = _uiState.value
+        val nuevo = Fechas.sumarMeses(estado.mesVisible, meses)
+        if (nuevo in estado.mesesDelCalendario) _uiState.update { it.copy(mesVisible = nuevo) }
     }
 
     fun onDiaElegido(dia: String) {
-        if (dia == _uiState.value.diaElegido) return
-        _uiState.update { it.copy(diaElegido = dia).sinFormulario() }
-        recargar()
+        val estado = _uiState.value
+        if (dia !in estado.diasCalendario) return
+        val nuevo = if (dia == estado.diaElegido) "" else dia
+        _uiState.update { it.copy(diaElegido = nuevo).sinFormulario() }
     }
+
+    fun onBusquedaTrabajador(valor: String) = _uiState.update { it.copy(busquedaTrabajador = valor) }
+
+    fun onSoloDisponibles(valor: Boolean) = _uiState.update { it.copy(soloDisponibles = valor) }
 
     fun onTrabajadorElegido(trabajador: Usuario) =
         _uiState.update { it.copy(trabajadorElegido = trabajador, errorTrabajador = null, errorFranja = null) }
@@ -158,23 +170,26 @@ class TurnosViewModel : ViewModel() {
         val franja = estado.franjaElegida
         val puesto = estado.puestoElegido
 
+        if (!estado.hayDiaElegido) {
+            _uiState.update { it.copy(mensaje = "Primero elige un día en el calendario") }
+            return
+        }
         if (enEdicion != null && enEdicion.yaEmpezo()) {
             _uiState.update { it.copy(mensaje = "Ese turno ya empezó, no se puede modificar").sinFormulario() }
             return
         }
         if (enEdicion == null && !estado.esProximaSemana) {
-            _uiState.update { it.copy(mensaje = "Los turnos nuevos se arman para la próxima semana") }
+            _uiState.update { it.copy(mensaje = "Los turnos nuevos se arman para la próxima semana. Esta semana solo se modifica") }
             return
         }
 
         val otrosTurnos = estado.turnosDelDia.filter { it.id != enEdicion?.id }
-        val errorTrabajador = if (trabajador == null) "Elige a quién le asignas el turno" else null
-        val errorFranja = when {
-            franja == null -> "Elige el horario"
-            otrosTurnos.any { it.idUsuario == trabajador?.id && it.franja == franja } ->
-                "${trabajador?.primerNombre()} ya tiene turno en la $franja de ese día"
-            else -> null
-        }
+        val errorTrabajador = Validaciones.errores(
+            (trabajador == null) to "Elige a quién le asignas el turno",
+            (trabajador != null && franja != null && otrosTurnos.any { it.idUsuario == trabajador.id && it.franja == franja }) to
+                    "${trabajador?.primerNombre()} ya tiene turno en la $franja de ese día"
+        )
+        val errorFranja = if (franja == null) "Elige el horario" else null
         val errorPuesto = when {
             puesto == null -> "Elige el puesto"
             puesto != Turno.PUESTO_CAJA &&
@@ -226,14 +241,13 @@ class TurnosViewModel : ViewModel() {
 
     private fun recargar() {
         val estado = _uiState.value
-        if (estado.diasSemana.isEmpty()) return
+        if (estado.diasCalendario.isEmpty()) return
         viewModelScope.launch {
             try {
-                val delDia = turnoRepositorio.delDia(estado.diaElegido)
-                val semana = turnoRepositorio.semana(estado.diasSemana.first(), estado.diasSemana.last(), soloPublicados = false)
-                _uiState.update {
-                    it.copy(turnosDelDia = delDia, turnosSemana = semana)
-                }
+                val turnos = turnoRepositorio.semana(
+                    estado.diasCalendario.first(), estado.diasCalendario.last(), soloPublicados = false
+                )
+                _uiState.update { it.copy(turnos = turnos) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(mensaje = e.message) }
             }
@@ -243,7 +257,7 @@ class TurnosViewModel : ViewModel() {
     private fun legible(puesto: String) = if (puesto == Turno.PUESTO_CAJA) "caja" else "puerta $puesto"
 
     private fun TurnosUIState.sinFormulario() = copy(
-        turnoEnEdicion = null, trabajadorElegido = null, franjaElegida = null, puestoElegido = null,
+        turnoEnEdicion = null, trabajadorElegido = null, franjaElegida = null, puestoElegido = null, busquedaTrabajador = "",
         errorTrabajador = null, errorFranja = null, errorPuesto = null
     )
 }

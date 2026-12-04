@@ -1,6 +1,5 @@
 package com.example.rentail_conteo.viewmodel
 
-import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rentail_conteo.data.TurnoRepository
@@ -11,6 +10,7 @@ import com.example.rentail_conteo.model.EmpleadosUIState
 import com.example.rentail_conteo.model.Rol
 import com.example.rentail_conteo.model.Usuario
 import com.example.rentail_conteo.util.GeneradorCorreo
+import com.example.rentail_conteo.util.Validaciones
 import com.example.rentail_conteo.util.ValidadorRut
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,13 +44,21 @@ class EmpleadosViewModel(
         }
     }
 
-    fun onMostrarFormulario() = _uiState.update { EmpleadosUIState(empleados = it.empleados, mostrandoFormulario = true) }
+    fun onBusquedaCambia(valor: String) = _uiState.update { it.copy(busqueda = valor) }
 
-    fun onCancelarFormulario() = _uiState.update { EmpleadosUIState(empleados = it.empleados) }
+    fun onFiltroRol(rolId: Long?) = _uiState.update { it.copy(filtroRol = rolId) }
+
+    fun onFiltroPendientes(valor: Boolean) = _uiState.update { it.copy(soloPendientes = valor) }
+
+    fun onCancelarFormulario() = _uiState.update { it.limpio() }
+
+    fun onGuardadoAtendido() = _uiState.update { it.copy(guardado = false) }
+
+    private fun EmpleadosUIState.limpio() =
+        EmpleadosUIState(empleados = empleados, busqueda = busqueda, filtroRol = filtroRol, soloPendientes = soloPendientes)
 
     fun onEditar(empleado: Usuario) = _uiState.update {
-        EmpleadosUIState(
-            empleados = it.empleados,
+        it.limpio().copy(
             mostrandoFormulario = true,
             enEdicion = empleado,
             nombres = empleado.nombres,
@@ -65,41 +73,25 @@ class EmpleadosViewModel(
 
     fun prepararFormulario(idEmpleado: Long?) {
         val actual = _uiState.value
+        if (actual.mostrandoFormulario && actual.enEdicion?.id == idEmpleado) return
         if (idEmpleado == null) {
-            _uiState.update {
-                EmpleadosUIState(
-                    empleados = it.empleados,
-                    mostrandoFormulario = true,
-                    enEdicion = null
-                )
-            }
+            _uiState.update { it.limpio().copy(mostrandoFormulario = true) }
             return
         }
         val empleado = actual.empleados.find { it.id == idEmpleado }
         if (empleado != null) {
             onEditar(empleado)
-        } else {
-            viewModelScope.launch {
-                try {
-                    val lista = repositorio.listar().sortedWith(compareBy({ it.rolId }, { it.nombre }))
-                    val encontrado = lista.find { it.id == idEmpleado }
-                    _uiState.update {
-                        EmpleadosUIState(
-                            empleados = lista,
-                            mostrandoFormulario = encontrado != null,
-                            enEdicion = encontrado,
-                            nombres = encontrado?.nombres ?: "",
-                            apellidoPaterno = encontrado?.apellidoPaterno ?: "",
-                            apellidoMaterno = encontrado?.apellidoMaterno ?: "",
-                            rut = encontrado?.rutFormateado() ?: "",
-                            cargo = encontrado?.cargo ?: "",
-                            rolElegido = encontrado?.rolId,
-                            correoPersonal = encontrado?.correoPersonal ?: ""
-                        )
-                    }
-                } catch (e: Exception) {
-                    _uiState.update { it.copy(mensaje = e.message) }
-                }
+            return
+        }
+        viewModelScope.launch {
+            try {
+                val lista = repositorio.listar().sortedWith(compareBy({ it.rolId }, { it.nombre }))
+                _uiState.update { it.copy(empleados = lista) }
+                val encontrado = lista.find { it.id == idEmpleado }
+                if (encontrado != null) onEditar(encontrado)
+                else _uiState.update { it.copy(mensaje = "No se encontró ese empleado") }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(mensaje = e.message) }
             }
         }
     }
@@ -137,12 +129,13 @@ class EmpleadosViewModel(
 
     fun onCerrarCuentaCreada() = _uiState.update { it.copy(cuentaCreada = null) }
 
-    private fun errorTexto(valor: String, campo: String, obligatorio: Boolean): String? = when {
-        valor.isBlank() -> if (obligatorio) "$campo es obligatorio" else null
-        !valor.all { it.isLetter() || it == ' ' } -> "Solo letras y espacios"
-        valor.length > 40 -> "Máximo 40 caracteres"
-        else -> null
-    }
+    private fun errorTexto(valor: String, campo: String, obligatorio: Boolean): String? =
+        if (valor.isBlank()) {
+            if (obligatorio) "$campo es obligatorio" else null
+        } else Validaciones.errores(
+            !valor.all { it.isLetter() || it == ' ' } to "Solo letras y espacios",
+            (valor.length > 40) to "Máximo 40 caracteres"
+        )
 
     fun onGuardar() {
         val estado = _uiState.value
@@ -168,14 +161,13 @@ class EmpleadosViewModel(
             else -> null
         }
         val errorRol = if (estado.rolElegido == null) "Elige el rol" else null
-        val errorCorreo = when {
-            estado.correoPersonal.isBlank() -> "El correo personal es obligatorio"
-            !Patterns.EMAIL_ADDRESS.matcher(estado.correoPersonal).matches() -> "Ingresa un correo válido"
-            GeneradorCorreo.esDeLaEmpresa(estado.correoPersonal) -> "Debe ser un correo personal, no de la empresa"
-            estado.empleados.any { it.id != enEdicion?.id && it.correoPersonal.equals(estado.correoPersonal, ignoreCase = true) } ->
+        val errorCorreo = if (estado.correoPersonal.isBlank()) "El correo personal es obligatorio"
+        else Validaciones.errores(
+            !Validaciones.esCorreo(estado.correoPersonal) to "Ingresa un correo válido",
+            GeneradorCorreo.esDeLaEmpresa(estado.correoPersonal) to "Debe ser un correo personal, no de la empresa",
+            estado.empleados.any { it.id != enEdicion?.id && it.correoPersonal.equals(estado.correoPersonal, ignoreCase = true) } to
                 "Ese correo personal ya lo usa otro empleado"
-            else -> null
-        }
+        )
 
         _uiState.update {
             it.copy(
@@ -210,13 +202,13 @@ class EmpleadosViewModel(
                     }
                     repositorio.editar(enEdicion.id, datos)
                     _uiState.update {
-                        EmpleadosUIState(empleados = it.empleados, mensaje = "Datos de $nombres actualizados")
+                        it.limpio().copy(guardado = true, mensaje = "Datos de $nombres actualizados")
                     }
                 } else {
                     val cuenta = repositorio.crear(datos)
                     _uiState.update {
-                        EmpleadosUIState(
-                            empleados = it.empleados,
+                        it.limpio().copy(
+                            guardado = true,
                             cuentaCreada = CuentaCreada(
                                 titulo = "Cuenta creada",
                                 nombre = cuenta.usuario.nombreCompleto,

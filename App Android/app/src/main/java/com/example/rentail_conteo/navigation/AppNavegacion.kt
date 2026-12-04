@@ -8,7 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -18,7 +17,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.rentail_conteo.data.SesionPreferencias
 import com.example.rentail_conteo.model.Rol
 import com.example.rentail_conteo.model.Usuario
 import com.example.rentail_conteo.ui.screens.AdminScreen
@@ -149,9 +147,8 @@ fun AppNavegacion() {
 
         composable(Ruta.Horario.ruta) {
             val actual = usuario ?: return@composable
-            val context = LocalContext.current
             val horarioViewModel: HorarioViewModel = viewModel {
-                HorarioViewModel(sesionPreferencias = SesionPreferencias(context))
+                HorarioViewModel(idUsuario = actual.id, soloMisTurnos = actual.rolId == Rol.TRABAJADOR)
             }
             HorarioScreen(
                 usuario = actual,

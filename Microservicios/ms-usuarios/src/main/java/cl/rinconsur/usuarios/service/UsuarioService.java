@@ -178,7 +178,7 @@ public class UsuarioService {
         user.setPasswordHash(encoder.encode(dto.getNueva()));
         user.setDebeCambiarContrasena(false);
         usuarioRep.save(user);
-        enviarAEmpresa("CONTRASENA_CAMBIADA", user, "Tu contraseña de FlujoSur cambió",
+        enviarAlTrabajador("CONTRASENA_CAMBIADA", user, "Tu contraseña de FlujoSur cambió",
                 PlantillasCorreo.contrasenaCambiada(user.getNombres()));
         return toDTO(user);
     }
@@ -209,8 +209,13 @@ public class UsuarioService {
         return notificacionCli.enviarCorreo(new CorreoDTO(tipo, user.getId(), user.getCorreoPersonal(), asunto, mensaje));
     }
 
-    public boolean enviarAEmpresa(String tipo, Usuario user, String asunto, String mensaje) {
-        return notificacionCli.enviarCorreo(new CorreoDTO(tipo, user.getId(), user.getCorreo(), asunto, mensaje));
+    public String correoDestino(Usuario user) {
+        String personal = user.getCorreoPersonal();
+        return personal != null && !personal.isBlank() ? personal : user.getCorreo();
+    }
+
+    public boolean enviarAlTrabajador(String tipo, Usuario user, String asunto, String mensaje) {
+        return notificacionCli.enviarCorreo(new CorreoDTO(tipo, user.getId(), correoDestino(user), asunto, mensaje));
     }
 
     public UsuarioDTO toDTO(Usuario u) {

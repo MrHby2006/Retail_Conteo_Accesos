@@ -52,7 +52,7 @@ public class DataLoader {
                 {"C-02", "139874420", "Rodrigo", "Saavedra", "Muñoz", "Subgerente comercial", "rodrigo@rinconsur.cl", "rodsaavedra@gmail.com", admin},
                 {"C-03", "176543205", "Daniela", "Pizarro", "Toro", "Supervisora de piso (mañana)", "daniela@rinconsur.cl", "danpizzarro@gmail.com", supervisor},
                 {"C-04", "164430197", "Matías", "Contreras", "Vidal", "Supervisor de piso (tarde)", "matias@rinconsur.cl", "maticontreras@gmail.com", supervisor},
-                {"C-05", "198763454", "Tamara", "Rojas", "Espinoza", "Vendedora, Vestuario Mujer", "tamara@rinconsur.cl", "tamrojas@gmail.com", trabajador},
+                {"C-05", "198763454", "Tamara", "Rojas", "Espinoza", "Vendedora, Vestuario Mujer", "tamara@rinconsur.cl", "mara.diazr@duocuc.cl", trabajador},
                 {"C-06", "201456789", "Felipe", "Ibarra", "Soto", "Vendedor, Hogar y Deco", "felipe@rinconsur.cl", "feliibarra@gmail.com", trabajador},
                 {"C-07", "183229044", "Javiera", "Morales", "Cáceres", "Cajera, Cajas Centrales", "javiera@rinconsur.cl", "javimorales@gmail.com", trabajador},
                 {"C-08", "178902342", "Ignacio", "Navarro", "Pérez", "Vendedor, Deportes", "ignacio@rinconsur.cl", "inganavarro@gmail.com", trabajador},
