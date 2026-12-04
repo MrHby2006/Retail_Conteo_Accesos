@@ -48,11 +48,16 @@ fun FormularioEmpleadoScreen(
         viewModel.prepararFormulario(idEmpleado)
     }
 
-    LaunchedEffect(uiState.mensaje, uiState.cuentaCreada) {
-        val mensaje = uiState.mensaje
-        if (mensaje != null && (mensaje.startsWith("Datos de ") || uiState.cuentaCreada != null)) {
+    LaunchedEffect(uiState.guardado) {
+        if (uiState.guardado) {
+            viewModel.onGuardadoAtendido()
             onGuardadoExitoso()
-        } else if (mensaje != null) {
+        }
+    }
+
+    LaunchedEffect(uiState.mensaje) {
+        val mensaje = uiState.mensaje
+        if (mensaje != null && !uiState.guardado) {
             snackbarHostState.showSnackbar(mensaje)
             viewModel.mensajeMostrado()
         }
@@ -79,11 +84,6 @@ fun FormularioEmpleadoScreen(
                 .padding(horizontal = Dimens.espacioPantalla, vertical = Dimens.espacioMedio),
             verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)
         ) {
-            Text(
-                if (editado) "Editar empleado" else "Nuevo empleado",
-                style = MaterialTheme.typography.titleLarge
-            )
-
             OutlinedTextField(
                 value = uiState.nombres,
                 onValueChange = viewModel::onNombresCambia,
