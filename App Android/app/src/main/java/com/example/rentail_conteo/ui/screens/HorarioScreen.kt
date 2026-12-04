@@ -18,11 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.rentail_conteo.model.Rol
 import com.example.rentail_conteo.model.Turno
 import com.example.rentail_conteo.model.Usuario
 import com.example.rentail_conteo.ui.components.BarraSuperior
-import com.example.rentail_conteo.ui.components.InterruptorConTexto
 import com.example.rentail_conteo.ui.components.SeleccionChips
 import com.example.rentail_conteo.ui.theme.Dimens
 import com.example.rentail_conteo.util.Fechas
@@ -38,7 +36,13 @@ fun HorarioScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { BarraSuperior(titulo = "Horario de turnos", onCerrarSesion = onCerrarSesion, onVolver = onVolver) }
+        topBar = {
+            BarraSuperior(
+                titulo = if (uiState.soloMisTurnos) "Mis turnos" else "Horario de turnos",
+                onCerrarSesion = onCerrarSesion,
+                onVolver = onVolver
+            )
+        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -60,8 +64,13 @@ fun HorarioScreen(
             if (uiState.turnos.isEmpty()) {
                 item {
                     Text(
-                        uiState.error ?: if (uiState.esProximaSemana) "El supervisor todavía no publica el horario de la próxima semana."
-                        else "No hay turnos publicados esta semana.",
+                        uiState.error ?: when {
+                            uiState.soloMisTurnos && uiState.esProximaSemana ->
+                                "No tienes turnos publicados la próxima semana (o el supervisor aún no publica el horario)."
+                            uiState.soloMisTurnos -> "No tienes turnos publicados esta semana."
+                            uiState.esProximaSemana -> "El supervisor todavía no publica el horario de la próxima semana."
+                            else -> "No hay turnos publicados esta semana."
+                        },
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
