@@ -18,9 +18,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class EmpleadosViewModel : ViewModel() {
-    private val repositorio = UsuarioRepository()
-    private val turnoRepositorio = TurnoRepository()
+class EmpleadosViewModel(
+    private val repositorio: UsuarioRepository = UsuarioRepository(),
+    private val turnoRepositorio: TurnoRepository = TurnoRepository()
+): ViewModel() {
+
 
     private val _uiState = MutableStateFlow(EmpleadosUIState())
     val uiState: StateFlow<EmpleadosUIState> = _uiState.asStateFlow()
