@@ -32,14 +32,14 @@ object Seguridad {
 
     fun codigoRecuperacion(): String = (1..6).map { aleatorio.nextInt(10) }.joinToString("")
 
-    fun errorContrasenaNueva(contrasena: String): String? = when {
-        contrasena.isBlank() -> "La contraseña es obligatoria"
-        contrasena.contains(" ") -> "No puede tener espacios"
-        contrasena.length < 8 -> "Mínimo 8 caracteres"
-        contrasena.none { it.isLetter() } -> "Debe tener al menos una letra"
-        contrasena.none { it.isDigit() } -> "Debe tener al menos un número"
-        else -> null
-    }
+    fun errorContrasenaNueva(contrasena: String): String? =
+        if (contrasena.isBlank()) "La contraseña es obligatoria"
+        else Validaciones.errores(
+            contrasena.contains(" ") to "No puede tener espacios",
+            (contrasena.length < 8) to "Mínimo 8 caracteres",
+            contrasena.none { it.isLetter() } to "Debe tener al menos una letra",
+            contrasena.none { it.isDigit() } to "Debe tener al menos un número"
+        )
 
     private fun aHex(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it) }
 }
