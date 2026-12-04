@@ -35,7 +35,11 @@ class LoginViewModel : ViewModel() {
             !ValidadorRut.esValido(estado.rut) -> "RUT inválido, revisa el dígito verificador"
             else -> null
         }
-        val errorContrasena = if (estado.contrasena.length < 6) "Mínimo 6 caracteres" else null
+        val errorContrasena = when {
+            estado.contrasena.isBlank() -> "La contraseña es obligatoria"
+            estado.contrasena.length < 6 -> "Mínimo 6 caracteres"
+            else -> null
+        }
 
         _uiState.update { it.copy(errorRut = errorRut, errorContrasena = errorContrasena) }
         if (errorRut != null || errorContrasena != null) return
