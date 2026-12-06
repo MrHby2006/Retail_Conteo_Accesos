@@ -1,5 +1,6 @@
 package com.example.rentail_conteo.data.remote
 
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -10,7 +11,7 @@ import retrofit2.http.Query
 interface AccesoApi {
 
     @GET("api/v1/accesos")
-    suspend fun listar(@Query("soloActivos") soloActivos: Boolean): List<AccesoResponse>
+    suspend fun listar(@Query("soloActivos") soloActivos: Boolean): Response<List<AccesoResponse>>
 
     @PUT("api/v1/accesos/{id}/estado")
     suspend fun cambiarEstado(@Path("id") id: Long, @Body datos: EstadoAccesoRequest): AccesoResponse
@@ -31,5 +32,5 @@ interface AccesoApi {
         @Query("idColorSuperior") idColorSuperior: Long?,
         @Query("idColorInferior") idColorInferior: Long?,
         @Query("fecha") fecha: String?
-    ): List<IngresoResponse>
+    ): Response<List<IngresoResponse>>
 }

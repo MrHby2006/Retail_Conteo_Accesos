@@ -270,7 +270,8 @@ private fun PublicarSemana(uiState: TurnosUIState, onPublicar: () -> Unit) {
             style = MaterialTheme.typography.titleSmall
         )
         Text(
-            if (uiState.semanaCompleta) "La semana está completa. Ya puedes publicarla."
+            if (uiState.semanaCompleta && uiState.borradoresSemana == 0) "La semana ya está publicada. Si cambias algo, vuelve a publicarla."
+            else if (uiState.semanaCompleta) "La semana está completa. Ya puedes publicarla."
             else "Cada día necesita, en la mañana y en la tarde, al menos 1 persona en caja y 1 en cada puerta.",
             style = MaterialTheme.typography.bodySmall
         )

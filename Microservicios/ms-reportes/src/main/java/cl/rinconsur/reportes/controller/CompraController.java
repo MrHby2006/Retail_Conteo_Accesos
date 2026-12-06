@@ -1,6 +1,7 @@
 package cl.rinconsur.reportes.controller;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,11 +13,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import cl.rinconsur.reportes.dto.CompraDTO;
 import cl.rinconsur.reportes.dto.CompraNuevaDTO;
 import cl.rinconsur.reportes.service.CompraService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,8 +35,12 @@ public class CompraController {
 
     @PostMapping
     @Operation(summary = "Crea la compra en la base de datos")
-    public ResponseEntity<?> registrar(@RequestBody CompraNuevaDTO dto) {
+    public ResponseEntity<?> registrar(@RequestBody CompraNuevaDTO dto,
+                                       @RequestHeader(value = "X-Usuario-Id", required = false) Long idSesion) {
         try {
+            if (idSesion != null) {
+                dto.setIdCajero(idSesion);
+            }
             return ResponseEntity.status(HttpStatus.CREATED).body(serv.registrar(dto));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -43,7 +50,11 @@ public class CompraController {
     @GetMapping
     @Operation(summary = "Retorna la lista de las compras creadas")
     public ResponseEntity<?> listar(@RequestParam(required = false) LocalDate fecha) {
-        return ResponseEntity.ok(serv.listar(fecha));
+        List<CompraDTO> lista = serv.listar(fecha);
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/{id}")
@@ -71,7 +82,7 @@ public class CompraController {
     public ResponseEntity<?> eliminar(@PathVariable Long id) {
         try {
             serv.eliminar(id);
-            return ResponseEntity.ok("Compra eliminada");
+            return ResponseEntity.noContent().build();
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

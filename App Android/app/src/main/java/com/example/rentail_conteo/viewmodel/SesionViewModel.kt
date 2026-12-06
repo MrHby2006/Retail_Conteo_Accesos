@@ -3,6 +3,7 @@ package com.example.rentail_conteo.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.rentail_conteo.data.SesionActual
 import com.example.rentail_conteo.data.SesionPreferencias
 import com.example.rentail_conteo.data.UsuarioRepository
 import com.example.rentail_conteo.model.Usuario
@@ -28,7 +29,8 @@ class SesionViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun restaurarSesion() {
         val id = sesion.leer()
-        if (id == -1L) {
+        SesionActual.token = sesion.leerToken()
+        if (id == -1L || SesionActual.token == null) {
             _cargando.value = false
             return
         }
@@ -37,6 +39,8 @@ class SesionViewModel(application: Application) : AndroidViewModel(application) 
                 _usuarioActual.value = repositorio.obtener(id)
             } catch (e: Exception) {
                 _usuarioActual.value = null
+                SesionActual.token = null
+                sesion.borrar()
             } finally {
                 _cargando.value = false
             }
@@ -45,12 +49,20 @@ class SesionViewModel(application: Application) : AndroidViewModel(application) 
 
     fun iniciarSesion(usuario: Usuario) {
         _usuarioActual.value = usuario
-        sesion.guardar(usuario.id)
+        sesion.guardar(usuario.id, SesionActual.token)
     }
 
     fun cerrarSesion() {
         AvisoTurno.cancelarTodos(getApplication())
         _usuarioActual.value = null
         sesion.borrar()
+        val token = SesionActual.token ?: return
+        SesionActual.token = null
+        viewModelScope.launch {
+            try {
+                repositorio.cerrarSesion(token)
+            } catch (e: Exception) {
+            }
+        }
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +40,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -128,7 +130,21 @@ fun RegistrosClientesScreen(
         topBar = {
             BarraSuperior(titulo = "Caja · ${cajero.primerNombre()}", onCerrarSesion = onCerrarSesion, onVolver = onVolver)
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            if (uiState.personaElegida != null) {
+                Surface(shadowElevation = Dimens.elevacionBoton) {
+                    Boton(
+                        texto = if (uiState.guardando) "Guardando..." else "Guardar compra",
+                        onClick = { viewModel.onGuardar(cajero.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = Dimens.espacioPantalla, vertical = Dimens.espacioChico)
+                    )
+                }
+            }
+        }
     ) { innerPadding ->
         AnimatedContent(
             targetState = uiState.personaElegida,
@@ -150,8 +166,7 @@ fun RegistrosClientesScreen(
                     onGaleria = {
                         if (Permisos.tiene(context, Permisos.IMAGENES)) abrirGaleria()
                         else pedirPermisoGaleria.launch(Permisos.IMAGENES)
-                    },
-                    onGuardar = { viewModel.onGuardar(cajero.id) }
+                    }
                 )
             }
         }
@@ -270,8 +285,7 @@ private fun ConfirmarCompra(
     uiState: RegistrosClientesUIState,
     viewModel: RegistrosClientesViewModel,
     onCamara: () -> Unit,
-    onGaleria: () -> Unit,
-    onGuardar: () -> Unit
+    onGaleria: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -336,12 +350,5 @@ private fun ConfirmarCompra(
         uiState.errorFoto?.let {
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
-
-        Spacer(Modifier.height(Dimens.espacioChico))
-        Boton(
-            texto = if (uiState.guardando) "Guardando..." else "Guardar compra",
-            onClick = onGuardar,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }

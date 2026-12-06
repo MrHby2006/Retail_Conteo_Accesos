@@ -74,6 +74,7 @@ public class RecuperacionService {
 
         user.setPasswordHash(encoder.encode(dto.getNueva()));
         user.setDebeCambiarContrasena(false);
+        user.setTokenSesion(null);
         usuarioRep.save(user);
         usuarioServ.enviarAlTrabajador("CONTRASENA_CAMBIADA", user, "Tu contraseña de FlujoSur cambió",
                 PlantillasCorreo.contrasenaCambiada(user.getNombres()));

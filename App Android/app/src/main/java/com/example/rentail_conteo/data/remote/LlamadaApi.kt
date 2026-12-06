@@ -2,6 +2,7 @@ package com.example.rentail_conteo.data.remote
 
 import org.json.JSONObject
 import retrofit2.HttpException
+import retrofit2.Response
 import java.io.IOException
 
 suspend fun <T> llamarApi(peticion: suspend () -> T): T = try {
@@ -10,6 +11,18 @@ suspend fun <T> llamarApi(peticion: suspend () -> T): T = try {
     throw Exception(mensajeDelServidor(e))
 } catch (e: IOException) {
     throw Exception("No se pudo conectar con el servidor. Revisa tu conexión")
+}
+
+suspend fun <T> llamarLista(peticion: suspend () -> Response<List<T>>): List<T> {
+    val respuesta = llamarApi(peticion)
+    if (!respuesta.isSuccessful) throw Exception(mensajeDelServidor(HttpException(respuesta)))
+    return respuesta.body().orEmpty()
+}
+
+suspend fun <T> llamarOpcional(peticion: suspend () -> Response<T>): T? {
+    val respuesta = llamarApi(peticion)
+    if (!respuesta.isSuccessful) throw Exception(mensajeDelServidor(HttpException(respuesta)))
+    return respuesta.body()
 }
 
 private fun mensajeDelServidor(e: HttpException): String {

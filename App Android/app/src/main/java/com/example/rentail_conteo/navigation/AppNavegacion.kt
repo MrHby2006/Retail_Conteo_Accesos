@@ -1,11 +1,14 @@
 package com.example.rentail_conteo.navigation
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
@@ -17,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.rentail_conteo.data.SesionActual
 import com.example.rentail_conteo.model.Rol
 import com.example.rentail_conteo.model.Usuario
 import com.example.rentail_conteo.ui.screens.AdminScreen
@@ -44,6 +48,20 @@ fun AppNavegacion() {
     val sesionViewModel: SesionViewModel = viewModel()
     val usuario by sesionViewModel.usuarioActual.collectAsStateWithLifecycle()
     val cargandoSesion by sesionViewModel.cargando.collectAsStateWithLifecycle()
+    val sesionExpirada by SesionActual.expirada.collectAsStateWithLifecycle()
+    val contexto = LocalContext.current
+
+    LaunchedEffect(sesionExpirada) {
+        if (sesionExpirada && usuario != null) {
+            cerrarSesion(sesionViewModel, navController)
+            Toast.makeText(
+                contexto,
+                "Tu sesión se cerró. Vuelve a ingresar",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        if (sesionExpirada) SesionActual.avisoMostrado()
+    }
 
     if (cargandoSesion) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

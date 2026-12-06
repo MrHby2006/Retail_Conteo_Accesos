@@ -104,6 +104,16 @@ public class TurnoService {
         return toDTOs(turnos);
     }
 
+    public List<TurnoDTO> turnosDelUsuario(Long idUsuario, LocalDate desde, LocalDate hasta) {
+        List<TurnoDTO> suyos = new ArrayList<>();
+        for (TurnoDTO t : listarRango(desde, hasta, true)) {
+            if (t.getIdUsuario().equals(idUsuario)) {
+                suyos.add(t);
+            }
+        }
+        return suyos;
+    }
+
     public TurnoDTO turnoDeHoy(Long idUsuario) {
         LocalDateTime ahora = LocalDateTime.now();
         for (Turno t : turnoRep.findByIdUsuarioAndFechaAndEstadoNombreOrderByFranjaIdAsc(idUsuario, LocalDate.now(), PUBLICADO)) {

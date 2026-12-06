@@ -29,7 +29,7 @@ class InicioTrabajadorViewModel(application: Application) : AndroidViewModel(app
         viewModelScope.launch {
             try {
                 val hoy = Fechas.hoy()
-                turnosDelDia = repositorio.semana(hoy, hoy, soloPublicados = true)
+                turnosDelDia = repositorio.delDia(hoy)
                 _uiState.update {
                     it.copy(
                         cargando = false,

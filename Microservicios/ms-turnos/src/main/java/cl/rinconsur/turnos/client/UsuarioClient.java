@@ -32,12 +32,16 @@ public class UsuarioClient {
 
     public List<UsuarioDTO> listar() {
         try {
-            return webClientBuilder.build()
+            List<UsuarioDTO> lista = webClientBuilder.build()
                     .get()
                     .uri("http://ms-usuarios/api/v1/usuarios")
                     .retrieve()
                     .bodyToMono(new ParameterizedTypeReference<List<UsuarioDTO>>() {})
                     .block();
+            if (lista == null) {
+                return List.of();
+            }
+            return lista;
         } catch (Exception e) {
             System.out.println("No se pudo listar los usuarios: " + e.getMessage());
             return List.of();

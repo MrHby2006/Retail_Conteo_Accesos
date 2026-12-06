@@ -12,6 +12,8 @@ import com.example.rentail_conteo.data.remote.RetrofitClient
 import com.example.rentail_conteo.data.remote.UsuarioApi
 import com.example.rentail_conteo.data.remote.aUsuario
 import com.example.rentail_conteo.data.remote.llamarApi
+import com.example.rentail_conteo.data.remote.llamarLista
+import com.example.rentail_conteo.data.remote.llamarOpcional
 import com.example.rentail_conteo.model.Usuario
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -21,14 +23,22 @@ class UsuarioRepository(
     private val api: UsuarioApi = RetrofitClient.usuarioApi
 ) {
 
-    suspend fun iniciarSesion(rut: String, contrasena: String): Usuario =
-        llamarApi { api.iniciarSesion(LoginRequest(rut, contrasena)) }.aUsuario()
+    suspend fun iniciarSesion(rut: String, contrasena: String): Usuario {
+        SesionActual.token = null
+        val respuesta = llamarApi { api.iniciarSesion(LoginRequest(rut, contrasena)) }
+        SesionActual.token = respuesta.token
+        return respuesta.aUsuario()
+    }
+
+    suspend fun cerrarSesion(token: String) {
+        llamarOpcional { api.salir("Bearer $token") }
+    }
 
     suspend fun obtener(id: Long): Usuario =
         llamarApi { api.obtener(id) }.aUsuario()
 
     suspend fun listar(codigoRol: String? = null): List<Usuario> =
-        llamarApi { api.listar(codigoRol) }.map { it.aUsuario() }
+        llamarLista { api.listar(codigoRol) }.map { it.aUsuario() }
 
     suspend fun crear(datos: EmpleadoRequest): CuentaCreadaResponse =
         llamarApi { api.crear(datos) }
@@ -36,8 +46,9 @@ class UsuarioRepository(
     suspend fun editar(id: Long, datos: EmpleadoRequest): Usuario =
         llamarApi { api.editar(id, datos) }.aUsuario()
 
-    suspend fun desactivar(id: Long): String =
-        llamarApi { api.desactivar(id) }.string()
+    suspend fun desactivar(id: Long) {
+        llamarOpcional { api.desactivar(id) }
+    }
 
     suspend fun actualizarPerfil(id: Long, datos: PerfilRequest): Usuario =
         llamarApi { api.actualizarPerfil(id, datos) }.aUsuario()

@@ -5,6 +5,7 @@ import com.example.rentail_conteo.data.remote.CompraRequest
 import com.example.rentail_conteo.data.remote.CompraResponse
 import com.example.rentail_conteo.data.remote.RetrofitClient
 import com.example.rentail_conteo.data.remote.llamarApi
+import com.example.rentail_conteo.data.remote.llamarLista
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -14,7 +15,7 @@ class CompraRepository(
 ) {
 
     suspend fun boletaYaRegistrada(numeroBoleta: String): Boolean =
-        llamarApi { api.listar() }.any { it.numeroBoleta.equals(numeroBoleta, ignoreCase = true) }
+        llamarLista { api.listar() }.any { it.numeroBoleta.equals(numeroBoleta, ignoreCase = true) }
 
     suspend fun registrar(datos: CompraRequest): CompraResponse = llamarApi { api.registrar(datos) }
 

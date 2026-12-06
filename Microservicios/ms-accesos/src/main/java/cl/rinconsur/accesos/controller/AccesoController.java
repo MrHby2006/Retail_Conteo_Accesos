@@ -1,5 +1,7 @@
 package cl.rinconsur.accesos.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import cl.rinconsur.accesos.dto.AccesoDTO;
 import cl.rinconsur.accesos.dto.EstadoAccesoDTO;
 import cl.rinconsur.accesos.service.AccesoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,7 +29,11 @@ public class AccesoController {
     @GetMapping
     @Operation(summary = "Retorna la lista de los accesos, siempre y cuando estos esten en funcionamiento")
     public ResponseEntity<?> listar(@RequestParam(defaultValue = "false") boolean soloActivos) {
-        return ResponseEntity.ok(serv.listar(soloActivos));
+        List<AccesoDTO> lista = serv.listar(soloActivos);
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/catalogos")
