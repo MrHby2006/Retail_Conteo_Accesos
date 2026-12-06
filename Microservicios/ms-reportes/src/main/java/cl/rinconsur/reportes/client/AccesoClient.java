@@ -19,7 +19,7 @@ public class AccesoClient {
 
     public List<IngresoDTO> listarIngresos(LocalDate desde, LocalDate hasta, Long idAcceso) {
         try {
-            return webClientBuilder.build()
+            List<IngresoDTO> lista = webClientBuilder.build()
                     .get()
                     .uri(uri -> uri.scheme("http").host("ms-accesos").path("/api/v1/ingresos")
                             .queryParam("desde", desde)
@@ -29,6 +29,10 @@ public class AccesoClient {
                     .retrieve()
                     .bodyToMono(new ParameterizedTypeReference<List<IngresoDTO>>() {})
                     .block();
+            if (lista == null) {
+                return List.of();
+            }
+            return lista;
         } catch (Exception e) {
             throw new RuntimeException("No se pudieron traer los ingresos desde ms-accesos");
         }
@@ -36,12 +40,16 @@ public class AccesoClient {
 
     public List<AccesoDTO> listarAccesos() {
         try {
-            return webClientBuilder.build()
+            List<AccesoDTO> lista = webClientBuilder.build()
                     .get()
                     .uri("http://ms-accesos/api/v1/accesos")
                     .retrieve()
                     .bodyToMono(new ParameterizedTypeReference<List<AccesoDTO>>() {})
                     .block();
+            if (lista == null) {
+                return List.of();
+            }
+            return lista;
         } catch (Exception e) {
             throw new RuntimeException("No se pudieron traer los accesos desde ms-accesos");
         }

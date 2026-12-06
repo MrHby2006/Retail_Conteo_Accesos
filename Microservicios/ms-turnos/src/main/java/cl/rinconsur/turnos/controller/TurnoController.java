@@ -1,6 +1,7 @@
 package cl.rinconsur.turnos.controller;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,12 +12,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import cl.rinconsur.turnos.dto.CopiaDiaDTO;
+import cl.rinconsur.turnos.dto.FranjaDTO;
 import cl.rinconsur.turnos.dto.PublicacionDTO;
+import cl.rinconsur.turnos.dto.PuestoDTO;
 import cl.rinconsur.turnos.dto.TurnoDTO;
 import cl.rinconsur.turnos.dto.TurnoNuevoDTO;
 import cl.rinconsur.turnos.service.TurnoService;
@@ -28,32 +32,63 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Turnos", description = "Operaciones de los turnos")
 public class TurnoController {
 
+    private static final String TRABAJADOR = "TRABAJADOR";
+
     @Autowired
     private TurnoService serv;
 
     @GetMapping("/franjas")
     @Operation(summary = "Retorna todas las franjas creadas hasta el momento")
     public ResponseEntity<?> franjas() {
-        return ResponseEntity.ok(serv.franjas());
+        List<FranjaDTO> lista = serv.franjas();
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/puestos")
     @Operation(summary = "Retorna todos los turnos creados hasta el momento")
     public ResponseEntity<?> puestos() {
-        return ResponseEntity.ok(serv.puestosDisponibles());
+        List<PuestoDTO> lista = serv.puestosDisponibles();
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @GetMapping
     @Operation(summary = "Retorna los turnos en base a su fecha")
-    public ResponseEntity<?> listarDia(@RequestParam LocalDate fecha) {
-        return ResponseEntity.ok(serv.listarDia(fecha));
+    public ResponseEntity<?> listarDia(@RequestParam LocalDate fecha,
+                                       @RequestHeader(value = "X-Usuario-Rol", required = false) String rolSesion) {
+        List<TurnoDTO> lista;
+        if (TRABAJADOR.equals(rolSesion)) {
+            lista = serv.listarRango(fecha, fecha, true);
+        } else {
+            lista = serv.listarDia(fecha);
+        }
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/semana")
     @Operation(summary = "Retorna la lista de semanas")
     public ResponseEntity<?> listarSemana(@RequestParam LocalDate desde, @RequestParam LocalDate hasta,
-                                          @RequestParam(defaultValue = "true") boolean soloPublicados) {
-        return ResponseEntity.ok(serv.listarRango(desde, hasta, soloPublicados));
+                                          @RequestParam(defaultValue = "true") boolean soloPublicados,
+                                          @RequestHeader(value = "X-Usuario-Id", required = false) Long idSesion,
+                                          @RequestHeader(value = "X-Usuario-Rol", required = false) String rolSesion) {
+        List<TurnoDTO> lista;
+        if (TRABAJADOR.equals(rolSesion)) {
+            lista = serv.turnosDelUsuario(idSesion, desde, hasta);
+        } else {
+            lista = serv.listarRango(desde, hasta, soloPublicados);
+        }
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/usuario/{idUsuario}/hoy")
@@ -78,8 +113,12 @@ public class TurnoController {
 
     @PostMapping
     @Operation(summary = "Crea los turnos")
-    public ResponseEntity<?> crear(@RequestBody TurnoNuevoDTO dto) {
+    public ResponseEntity<?> crear(@RequestBody TurnoNuevoDTO dto,
+                                   @RequestHeader(value = "X-Usuario-Id", required = false) Long idSesion) {
         try {
+            if (idSesion != null) {
+                dto.setIdSupervisor(idSesion);
+            }
             return ResponseEntity.status(HttpStatus.CREATED).body(serv.crear(dto));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -101,7 +140,7 @@ public class TurnoController {
     public ResponseEntity<?> eliminar(@PathVariable Long id) {
         try {
             serv.eliminar(id);
-            return ResponseEntity.ok("Turno quitado");
+            return ResponseEntity.noContent().build();
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

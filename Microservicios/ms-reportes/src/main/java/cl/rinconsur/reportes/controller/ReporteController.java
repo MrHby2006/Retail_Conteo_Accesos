@@ -1,6 +1,7 @@
 package cl.rinconsur.reportes.controller;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import cl.rinconsur.reportes.dto.EventoDTO;
 import cl.rinconsur.reportes.dto.MetaDTO;
+import cl.rinconsur.reportes.dto.TipoEventoDTO;
 import cl.rinconsur.reportes.service.EventoService;
 import cl.rinconsur.reportes.service.MetaService;
 import cl.rinconsur.reportes.service.ReporteService;
@@ -51,13 +53,21 @@ public class ReporteController {
     @GetMapping("/tipos-evento")
     @Operation(summary = "Retorna los tipos de eventos")
     public ResponseEntity<?> tiposEvento() {
-        return ResponseEntity.ok(eventoServ.tipos());
+        List<TipoEventoDTO> lista = eventoServ.tipos();
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/eventos")
     @Operation(summary = "Retorna la lista de eventos que hay guardados")
     public ResponseEntity<?> eventos(@RequestParam LocalDate desde, @RequestParam LocalDate hasta) {
-        return ResponseEntity.ok(eventoServ.listar(desde, hasta));
+        List<EventoDTO> lista = eventoServ.listar(desde, hasta);
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @PostMapping("/eventos")
@@ -75,7 +85,7 @@ public class ReporteController {
     public ResponseEntity<?> eliminarEvento(@PathVariable Long id) {
         try {
             eventoServ.eliminar(id);
-            return ResponseEntity.ok("Evento eliminado");
+            return ResponseEntity.noContent().build();
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -84,7 +94,11 @@ public class ReporteController {
     @GetMapping("/metas")
     @Operation(summary = "Retorna la lista de metricas")
     public ResponseEntity<?> metas() {
-        return ResponseEntity.ok(metaServ.listar());
+        List<MetaDTO> lista = metaServ.listar();
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @PostMapping("/metas")

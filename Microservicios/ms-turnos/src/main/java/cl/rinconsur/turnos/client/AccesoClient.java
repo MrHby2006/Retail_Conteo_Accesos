@@ -16,11 +16,15 @@ public class AccesoClient {
     private WebClient.Builder webClientBuilder;
 
     public List<AccesoDTO> listarActivos() {
-        return webClientBuilder.build()
+        List<AccesoDTO> lista = webClientBuilder.build()
                 .get()
                 .uri("http://ms-accesos/api/v1/accesos?soloActivos=true")
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<List<AccesoDTO>>() {})
                 .block();
+        if (lista == null) {
+            return List.of();
+        }
+        return lista;
     }
 }
