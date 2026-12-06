@@ -8,6 +8,7 @@ import com.example.rentail_conteo.data.remote.RetrofitClient
 import com.example.rentail_conteo.data.remote.aAccesoItem
 import com.example.rentail_conteo.data.remote.aPersona
 import com.example.rentail_conteo.data.remote.llamarApi
+import com.example.rentail_conteo.data.remote.llamarLista
 import com.example.rentail_conteo.model.AccesoItem
 import com.example.rentail_conteo.model.PersonaIngreso
 
@@ -16,7 +17,7 @@ class AccesoRepository(
 ) {
 
     suspend fun listar(soloActivos: Boolean = false): List<AccesoItem> =
-        llamarApi { api.listar(soloActivos) }.map { it.aAccesoItem() }
+        llamarLista { api.listar(soloActivos) }.map { it.aAccesoItem() }
 
     suspend fun cambiarEstado(idAcceso: Int, activo: Boolean): AccesoItem =
         llamarApi { api.cambiarEstado(idAcceso.toLong(), EstadoAccesoRequest(activo)) }.aAccesoItem()
@@ -33,6 +34,6 @@ class AccesoRepository(
         idRango: Long?, idAltura: Long?, idColorSuperior: Long?, idColorInferior: Long?,
         fecha: String?
     ): List<PersonaIngreso> =
-        llamarApi { api.candidatos(idRango, idAltura, idColorSuperior, idColorInferior, fecha) }
+        llamarLista { api.candidatos(idRango, idAltura, idColorSuperior, idColorInferior, fecha) }
             .map { it.aPersona() }
 }

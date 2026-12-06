@@ -29,7 +29,8 @@ data class UsuarioResponse(
     val debeCambiarContrasena: Boolean,
     val fechaNacimiento: String?,
     val fotoUrl: String?,
-    val activo: Boolean
+    val activo: Boolean,
+    val token: String? = null
 )
 
 data class EmpleadoRequest(

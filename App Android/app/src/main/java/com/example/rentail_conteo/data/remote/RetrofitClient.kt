@@ -1,6 +1,7 @@
 package com.example.rentail_conteo.data.remote
 
 import com.example.rentail_conteo.BuildConfig
+import com.example.rentail_conteo.data.SesionActual
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -17,8 +18,11 @@ object RetrofitClient {
         .addInterceptor { cadena ->
             val peticion = cadena.request().newBuilder()
                 .header("X-Tunnel-Skip-AntiPhishing-Page", "true")
-                .build()
-            cadena.proceed(peticion)
+            val token = SesionActual.token
+            if (token != null) peticion.header("Authorization", "Bearer $token")
+            val respuesta = cadena.proceed(peticion.build())
+            if (respuesta.code == 401 && token != null && token == SesionActual.token) SesionActual.marcarExpirada()
+            respuesta
         }
         .build()
 

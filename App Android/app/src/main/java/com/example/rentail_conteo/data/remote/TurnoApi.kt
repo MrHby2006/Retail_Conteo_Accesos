@@ -13,20 +13,20 @@ import retrofit2.http.Query
 interface TurnoApi {
 
     @GET("api/v1/turnos/franjas")
-    suspend fun franjas(): List<FranjaResponse>
+    suspend fun franjas(): Response<List<FranjaResponse>>
 
     @GET("api/v1/turnos/puestos")
-    suspend fun puestos(): List<PuestoResponse>
+    suspend fun puestos(): Response<List<PuestoResponse>>
 
     @GET("api/v1/turnos")
-    suspend fun delDia(@Query("fecha") fecha: String): List<TurnoResponse>
+    suspend fun delDia(@Query("fecha") fecha: String): Response<List<TurnoResponse>>
 
     @GET("api/v1/turnos/semana")
     suspend fun semana(
         @Query("desde") desde: String,
         @Query("hasta") hasta: String,
         @Query("soloPublicados") soloPublicados: Boolean
-    ): List<TurnoResponse>
+    ): Response<List<TurnoResponse>>
 
     @GET("api/v1/turnos/usuario/{id}/hoy")
     suspend fun turnoDeHoy(@Path("id") idUsuario: Long): Response<TurnoResponse>
@@ -44,7 +44,7 @@ interface TurnoApi {
     suspend fun editar(@Path("id") id: Long, @Body datos: TurnoRequest): TurnoResponse
 
     @DELETE("api/v1/turnos/{id}")
-    suspend fun eliminar(@Path("id") id: Long): ResponseBody
+    suspend fun eliminar(@Path("id") id: Long): Response<Unit>
 
     @POST("api/v1/turnos/copiar")
     suspend fun copiarDia(@Body datos: CopiaDiaRequest): Int
@@ -56,7 +56,7 @@ interface TurnoApi {
     suspend fun crearSolicitud(@Body datos: SolicitudRequest): SolicitudResponse
 
     @GET("api/v1/solicitudes/pendientes/{idUsuario}")
-    suspend fun solicitudesPendientes(@Path("idUsuario") idUsuario: Long): List<SolicitudResponse>
+    suspend fun solicitudesPendientes(@Path("idUsuario") idUsuario: Long): Response<List<SolicitudResponse>>
 
     @PUT("api/v1/solicitudes/{id}/responder")
     suspend fun responder(@Path("id") id: Long, @Body datos: RespuestaSolicitudRequest): ResponseBody
