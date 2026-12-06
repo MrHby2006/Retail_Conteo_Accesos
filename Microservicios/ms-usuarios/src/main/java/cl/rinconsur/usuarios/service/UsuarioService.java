@@ -10,6 +10,8 @@ import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +26,9 @@ import cl.rinconsur.usuarios.dto.CuentaCreadaDTO;
 import cl.rinconsur.usuarios.dto.EmpleadoDTO;
 import cl.rinconsur.usuarios.dto.LoginDTO;
 import cl.rinconsur.usuarios.dto.PerfilDTO;
+import cl.rinconsur.usuarios.dto.SesionDTO;
 import cl.rinconsur.usuarios.dto.UsuarioDTO;
+import cl.rinconsur.usuarios.model.Permiso;
 import cl.rinconsur.usuarios.model.Rol;
 import cl.rinconsur.usuarios.model.Usuario;
 import cl.rinconsur.usuarios.repository.RolRepository;
@@ -84,7 +88,36 @@ public class UsuarioService {
         if (!encoder.matches(dto.getContrasena(), user.getPasswordHash())) {
             throw new RuntimeException("RUT o contraseña incorrectos");
         }
-        return toDTO(user);
+        String token = UUID.randomUUID().toString();
+        user.setTokenSesion(token);
+        usuarioRep.save(user);
+        UsuarioDTO respuesta = toDTO(user);
+        respuesta.setToken(token);
+        return respuesta;
+    }
+
+    public SesionDTO sesion(String token) {
+        if (token == null || token.isBlank()) {
+            throw new RuntimeException("Debes iniciar sesión");
+        }
+        Usuario user = usuarioRep.findByTokenSesionAndActivoTrue(token)
+                .orElseThrow(() -> new RuntimeException("Tu sesión expiró. Vuelve a iniciar sesión"));
+        List<String> permisos = new ArrayList<>();
+        for (Permiso p : user.getRol().getPermisos()) {
+            permisos.add(p.getCodigo());
+        }
+        return new SesionDTO(user.getId(), user.getRol().getCodigo(), permisos);
+    }
+
+    public void cerrarSesion(String token) {
+        if (token == null || token.isBlank()) {
+            return;
+        }
+        Optional<Usuario> user = usuarioRep.findByTokenSesionAndActivoTrue(token);
+        if (user.isPresent()) {
+            user.get().setTokenSesion(null);
+            usuarioRep.save(user.get());
+        }
     }
 
     public List<UsuarioDTO> listar(String codigoRol) {
@@ -111,6 +144,13 @@ public class UsuarioService {
         }
         revisarDatosEmpleado(dto);
         String rut = RutUtil.limpiar(dto.getRut());
+        if (usuarioRep.existsByRut(rut)) {
+            throw new RuntimeException("Ya existe un empleado con ese RUT (puede estar desactivado)");
+        }
+        String correoPersonal = dto.getCorreoPersonal() == null ? null : dto.getCorreoPersonal().trim().toLowerCase();
+        if (correoPersonal != null && usuarioRep.existsByCorreoPersonal(correoPersonal)) {
+            throw new RuntimeException("Ese correo personal ya lo usa otro empleado (puede estar desactivado)");
+        }
         Rol rol = buscarRol(dto.getCodigoRol());
 
         String temporal = contrasenaTemporal();
@@ -122,7 +162,7 @@ public class UsuarioService {
         user.setApellidoMaterno(dto.getApellidoMaterno() == null ? null : dto.getApellidoMaterno().trim());
         user.setCargo(dto.getCargo().trim());
         user.setCorreo(generarCorreo(dto.getNombres(), dto.getApellidoPaterno()));
-        user.setCorreoPersonal(dto.getCorreoPersonal() == null ? null : dto.getCorreoPersonal().trim().toLowerCase());
+        user.setCorreoPersonal(correoPersonal);
         user.setTelefono(dto.getTelefono());
         user.setPasswordHash(encoder.encode(temporal));
         user.setDebeCambiarContrasena(true);
@@ -139,12 +179,16 @@ public class UsuarioService {
     public UsuarioDTO editar(Long id, EmpleadoDTO dto) {
         revisarDatosEmpleado(dto);
         Usuario user = buscar(id);
+        String correoPersonal = dto.getCorreoPersonal() == null ? null : dto.getCorreoPersonal().trim().toLowerCase();
+        if (correoPersonal != null && usuarioRep.existsByCorreoPersonalAndIdNot(correoPersonal, id)) {
+            throw new RuntimeException("Ese correo personal ya lo usa otro empleado (puede estar desactivado)");
+        }
         user.setNombres(dto.getNombres().trim());
         user.setApellidoPaterno(dto.getApellidoPaterno().trim());
         user.setApellidoMaterno(dto.getApellidoMaterno() == null ? null : dto.getApellidoMaterno().trim());
         user.setCargo(dto.getCargo().trim());
         user.setTelefono(dto.getTelefono());
-        user.setCorreoPersonal(dto.getCorreoPersonal() == null ? null : dto.getCorreoPersonal().trim().toLowerCase());
+        user.setCorreoPersonal(correoPersonal);
         if (dto.getCodigoRol() != null && !user.getRol().getCodigo().equals("ADMIN")) {
             user.setRol(buscarRol(dto.getCodigoRol()));
         }
@@ -154,6 +198,7 @@ public class UsuarioService {
     public void desactivar(Long id) {
         Usuario user = buscar(id);
         user.setActivo(false);
+        user.setTokenSesion(null);
         usuarioRep.save(user);
     }
 

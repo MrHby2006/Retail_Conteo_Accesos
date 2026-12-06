@@ -1,5 +1,7 @@
 package cl.rinconsur.usuarios.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import cl.rinconsur.usuarios.dto.CambioContrasenaDTO;
 import cl.rinconsur.usuarios.dto.EmpleadoDTO;
 import cl.rinconsur.usuarios.dto.PerfilDTO;
+import cl.rinconsur.usuarios.dto.UsuarioDTO;
 import cl.rinconsur.usuarios.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,7 +36,11 @@ public class UsuarioController {
     @GetMapping
     @Operation(summary = "Retorna la lista de los usuarios creados")
     public ResponseEntity<?> listar(@RequestParam(required = false) String rol) {
-        return ResponseEntity.ok(serv.listar(rol));
+        List<UsuarioDTO> lista = serv.listar(rol);
+        if (lista.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/{id}")
@@ -71,7 +78,7 @@ public class UsuarioController {
     public ResponseEntity<?> desactivar(@PathVariable Long id) {
         try {
             serv.desactivar(id);
-            return ResponseEntity.ok("Empleado desactivado, ya no puede ingresar a la app");
+            return ResponseEntity.noContent().build();
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

@@ -13,6 +13,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     Optional<Usuario> findByRutAndActivoTrue(String rut);
 
+    Optional<Usuario> findByTokenSesionAndActivoTrue(String tokenSesion);
+
     List<Usuario> findByActivoTrueOrderByNombresAsc();
 
     List<Usuario> findByActivoTrueAndRolCodigoOrderByNombresAsc(String codigoRol);

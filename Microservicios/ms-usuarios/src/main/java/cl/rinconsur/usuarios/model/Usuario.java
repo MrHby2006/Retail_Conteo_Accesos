@@ -82,6 +82,10 @@ public class Usuario {
     @Schema(description = "URL donde se guarda la imagen del usuario")
     private String fotoUrl;
 
+    @Column(name = "token_sesion", length = 64)
+    @Schema(description = "Llave que recibe la app al iniciar sesión. Se borra al cerrar sesión o al desactivar al usuario")
+    private String tokenSesion;
+
     @Column(nullable = false)
     @Schema(description = "Representa si el usuario esta activo en ese momento. Si esta activo = True. Si no = False")
     private boolean activo;

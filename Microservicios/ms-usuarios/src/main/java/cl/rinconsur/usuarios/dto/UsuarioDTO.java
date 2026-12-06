@@ -44,4 +44,6 @@ public class UsuarioDTO {
     private String fotoUrl;
 
     private boolean activo;
+
+    private String token;
 }
